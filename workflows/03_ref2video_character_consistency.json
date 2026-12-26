@@ -1,0 +1,533 @@
+{
+  "last_node_id": 12,
+  "last_link_id": 11,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [40, 40],
+      "size": [700, 260],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "重要说明：切换 MiniMax-H3-Ref2V 模型与 base_url 端口配置",
+      "properties": {},
+      "widgets_values": [
+        "1. 本工作流面向 AX8860 的 MiniMax-H3-Ref2V 模型（task='ref2video'），通过 1~3 张人物/场景参考图锁定多镜头主角外貌与服装一致性。\n2. 【单板单模型切换方式 A】：通过 Model Manager (http://127.0.0.1:18090) 将板端模型切换加载为 MiniMax-H3-Ref2V 后，保持 base_url = http://127.0.0.1:18501 不变。\n3. 【独立端口 / 多板部署方式 B】：若 MiniMax-H3-Ref2V 运行在独立端口（例如 18502）或另一块 AX8860 开发板，请运行：\n   LOCAL_VIDEO_PORT=18502 REMOTE_VIDEO_PORT=18502 ./scripts/start_tunnel.sh\n   并将本工作流中 HealthCheck 与两个 AXMiniMaxRef2Video 节点的 base_url 均改为 http://127.0.0.1:18502。\n4. 运行前请将下方两个 LoadImage 节点中的 example.png 替换为你自己的「主角定妆照」和「场景/服装参考图」（也可断开 ref_image_2 仅用单张参考图）。\n5. 先确认左侧 HealthCheck 的 tasks 输出包含 ref2video，再生成多镜头并拼接。"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "AXMiniMaxHealthCheck",
+      "pos": [40, 340],
+      "size": [340, 150],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "tasks",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [1]
+        },
+        {
+          "name": "health_json",
+          "type": "STRING",
+          "slot_index": 2,
+          "links": null
+        }
+      ],
+      "title": "1. 检查 Ref2V 服务端口与任务",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxHealthCheck"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        15.0,
+        ""
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PreviewAny",
+      "pos": [420, 340],
+      "size": [320, 120],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "确认 tasks 包含 ref2video",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [40, 540],
+      "size": [330, 340],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [2, 4]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "参考图 1：主角人物定妆照 (必填)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [410, 540],
+      "size": [330, 340],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [3, 5]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "参考图 2：场景/服装风格参考 (可选)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "AXMiniMaxRef2Video",
+      "pos": [820, 140],
+      "size": [450, 560],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ref_image_1",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "ref_image_2",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "ref_image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [6]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": null
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": [8]
+        },
+        {
+          "name": "job_json",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": null
+        }
+      ],
+      "title": "2. 角色一致分镜 1：推门进入书店咖啡馆",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxRef2Video"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        "保持参考图中主角的面部特征、发型与服装细节高度一致。电影级实拍，中景平滑跟拍。午后暖阳斜照的复古书店咖啡馆内，主角推开木框玻璃门步入室内，门上的黄铜风铃轻轻晃动，主角环顾书架后微笑着走向靠窗的木桌。音效：清脆的铜铃叮当声、温和的咖啡机蒸汽声与舒缓原声木吉他配乐。",
+        480,
+        "16:9",
+        3,
+        4,
+        201,
+        "ref2v_shot1",
+        "",
+        2.0,
+        1800.0,
+        ""
+      ]
+    },
+    {
+      "id": 7,
+      "type": "AXMiniMaxRef2Video",
+      "pos": [820, 750],
+      "size": [450, 560],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ref_image_1",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "ref_image_2",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "ref_image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [7]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": null
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": [9]
+        },
+        {
+          "name": "job_json",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": null
+        }
+      ],
+      "title": "3. 角色一致分镜 2：窗边翻开旧笔记本",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxRef2Video"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        "保持参考图中主角的面部特征、发型与服装细节高度一致。电影级实拍，近景缓慢推镜。主角坐在复古书店窗边木桌前，金色午后阳光洒在侧脸，翻开桌上一本旧皮面笔记本，从夹页中抽出一张泛黄的车票，眼中流露出惊喜与怀念。音效：轻柔的翻书纸张沙沙声、窗外微风吹过树叶声与温暖钢琴单音。",
+        480,
+        "16:9",
+        3,
+        4,
+        202,
+        "ref2v_shot2",
+        "",
+        2.0,
+        1800.0,
+        ""
+      ]
+    },
+    {
+      "id": 8,
+      "type": "PreviewImage",
+      "pos": [1330, 140],
+      "size": [370, 270],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "分镜 1 尾帧预览",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "PreviewImage",
+      "pos": [1330, 960],
+      "size": [370, 270],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "分镜 2 尾帧预览",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "AXVideoConcat",
+      "pos": [1330, 460],
+      "size": [400, 440],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_1",
+          "type": "STRING",
+          "link": 8
+        },
+        {
+          "name": "video_2",
+          "type": "STRING",
+          "link": 9
+        },
+        {
+          "name": "video_3",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "video_4",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "video_5",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "video_6",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [10]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [11]
+        }
+      ],
+      "title": "4. 角色一致多镜头拼接成片 (AXVideoConcat)",
+      "properties": {
+        "Node name for S&R": "AXVideoConcat"
+      },
+      "widgets_values": [
+        0,
+        0,
+        24,
+        "ax_ref2v_drama",
+        "",
+        "",
+        0.25,
+        "",
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewAny",
+      "pos": [1790, 460],
+      "size": [380, 120],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "拼接成片 MP4 路径",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [1790, 620],
+      "size": [380, 280],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "成片尾帧预览",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [1, 2, 1, 3, 0, "STRING"],
+    [2, 4, 0, 6, 0, "IMAGE"],
+    [3, 5, 0, 6, 1, "IMAGE"],
+    [4, 4, 0, 7, 0, "IMAGE"],
+    [5, 5, 0, 7, 1, "IMAGE"],
+    [6, 6, 1, 8, 0, "IMAGE"],
+    [7, 7, 1, 9, 0, "IMAGE"],
+    [8, 6, 3, 10, 0, "STRING"],
+    [9, 7, 3, 10, 1, "STRING"],
+    [10, 10, 0, 11, 0, "STRING"],
+    [11, 10, 1, 12, 0, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "步骤 1：服务校验与参考图输入",
+      "bounding": [20, 310, 740, 590],
+      "color": "#3f789e"
+    },
+    {
+      "title": "步骤 2：MiniMax-H3-Ref2V 角色一致性多镜头生成",
+      "bounding": [800, 100, 490, 1230],
+      "color": "#598c4f"
+    },
+    {
+      "title": "步骤 3：多镜头拼接与成片校验",
+      "bounding": [1310, 100, 880, 1150],
+      "color": "#7b4b94"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [30, 20]
+    }
+  },
+  "version": 0.4
+}

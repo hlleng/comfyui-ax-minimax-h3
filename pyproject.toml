@@ -1,0 +1,19 @@
+[project]
+name = "comfyui-ax-minimax-h3"
+description = "ComfyUI custom nodes for AXERA AX8860 axdiffusion-server / MiniMax-H3 video and image short-drama workflows."
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "Pillow>=10.0.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.0.0",
+]
+
+[tool.comfy]
+PublisherId = "axera"
+DisplayName = "AXERA MiniMax-H3 (AX8860)"
+Icon = ""

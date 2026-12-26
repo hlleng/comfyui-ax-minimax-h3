@@ -1,0 +1,371 @@
+{
+  "last_node_id": 9,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [40, 40],
+      "size": [480, 260],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "使用说明：AX8860 多 Seed 抽卡与自动择优 (Multi-Seed Gacha)",
+      "properties": {},
+      "widgets_values": [
+        "1. 在左侧 LoadImage 上传或选择首帧参考图（若切换为 txt2video 则无需连接 first_frame；ref2video 可连 ref_image_1..3）。\n2. AXMiniMaxMultiSeedGacha 默认以 360p / 16:9 / 3s 连续抽取 4 个种子（base_seed=42, seed_step=1），在本地 CPU 对每条候选视频计算 5 维质量分（首帧锚定、运动平滑度、噪点/霓虹色斑检测、锐度、音频电平），自动选出最高分并生成带 [BEST] 标注的 4×3 联系表（Start / Mid / End）。\n3. 升级版 axdiffusion-server 加速抽卡：\n   • 原生 768p 2 步抽卡：设 draft_short_edge=768、draft_stop_step=2、hero_rerender=true（抽卡与精渲 100% 相同 RNG，速度翻倍）！\n   • 跨分辨率 360p→768p 抽卡：保持 seed_mode=auto（服务端支持 pyramid 时自动为抽卡与精渲启用金字塔同相噪声；未升级服务端时自动忽略，100% 向后兼容）。\n4. 若板端 /health 声明 multi_seed: true，自动单次批量锁步提交；否则自动顺序提交。"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [40, 340],
+      "size": [340, 320],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [1]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "title": "1. 首帧参考图 (first_frame)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "AXMiniMaxMultiSeedGacha",
+      "pos": [440, 120],
+      "size": [480, 740],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_image_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_image_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_image_3",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "best_images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "best_last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [3]
+        },
+        {
+          "name": "best_audio",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": [4]
+        },
+        {
+          "name": "best_video_path",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": [5]
+        },
+        {
+          "name": "best_seed",
+          "type": "INT",
+          "slot_index": 4,
+          "links": [6]
+        },
+        {
+          "name": "contact_sheet",
+          "type": "IMAGE",
+          "slot_index": 5,
+          "links": [2]
+        },
+        {
+          "name": "scores_json",
+          "type": "STRING",
+          "slot_index": 6,
+          "links": [7]
+        }
+      ],
+      "title": "2. 多 Seed 抽卡与自动择优 (360p 抽卡 → 可选 768p 精渲)",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxMultiSeedGacha"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        "img2video",
+        "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] Photorealistic live-action sci-fi drama, handheld medium close-up pushing in with small amplitude at slow speed. Opening directly from <Picture 1> in pouring night rain beside the wet steel fence, the young woman looks up toward the top of the wall with focused determination as rain streaks past under cool white industrial floodlights. No spoken dialogue; lips remain closed.\n\noverall_soundscape: Steady heavy rain pattering on steel and concrete, low electrical fence hum, cold night wind.\n\nnon_diegetic_music: None",
+        4,
+        42,
+        1,
+        360,
+        "16:9",
+        3,
+        4,
+        "auto_score",
+        0,
+        "auto",
+        false,
+        "",
+        768,
+        "16:9",
+        3,
+        "",
+        "",
+        "",
+        "ax_gacha_pilot",
+        "",
+        2.0,
+        1800.0,
+        ""
+      ]
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [980, 40],
+      "size": [480, 380],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "候选对比联系表 (contact_sheet)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "PreviewImage",
+      "pos": [980, 460],
+      "size": [480, 300],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "胜出尾帧预览 (best_last_frame)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "PreviewAudio",
+      "pos": [1500, 40],
+      "size": [380, 120],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "胜出原生音频试听 (best_audio)",
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "pos": [1500, 200],
+      "size": [380, 120],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "胜出视频路径 (best_video_path)",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 8,
+      "type": "PreviewAny",
+      "pos": [1500, 480],
+      "size": [380, 320],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "多 Seed 评分报告 (scores_json)",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "PreviewAny",
+      "pos": [1500, 340],
+      "size": [380, 100],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "胜出种子 (best_seed)",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [1, 2, 0, 3, 0, "IMAGE"],
+    [2, 3, 5, 4, 0, "IMAGE"],
+    [3, 3, 1, 5, 0, "IMAGE"],
+    [4, 3, 2, 6, 0, "AUDIO"],
+    [5, 3, 3, 7, 0, "STRING"],
+    [6, 3, 4, 9, 0, "INT"],
+    [7, 3, 6, 8, 0, "STRING"]
+  ],
+  "groups": [
+    {
+      "title": "步骤 1：首帧输入与多 Seed 抽卡",
+      "bounding": [20, 20, 920, 860],
+      "color": "#3f789e"
+    },
+    {
+      "title": "步骤 2：联系表对比、尾帧、音频与评分预览",
+      "bounding": [960, 20, 940, 770],
+      "color": "#598c4f"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.68,
+      "offset": [30, 30]
+    }
+  },
+  "version": 0.4
+}

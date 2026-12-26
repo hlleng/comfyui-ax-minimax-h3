@@ -1,0 +1,484 @@
+{
+  "last_node_id": 10,
+  "last_link_id": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [40, 40],
+      "size": [760, 220],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "短剧 3 镜头连续接力工作流说明（《雨夜天台：遗失的密钥》）",
+      "properties": {},
+      "widgets_values": [
+        "【核心链路】Shot 1 (Text2Video) 的尾帧 last_frame -> Shot 2 (Img2Video) 首帧 -> Shot 2 尾帧 -> Shot 3 (Img2Video) 首帧 -> AXVideoConcat 合并 3 段 MP4 为完整短剧成片。\n【单板串行友好】AX8860 单卡串行执行推理任务，ComfyUI 按依赖图顺序自动排队执行 镜头1 -> 镜头2 -> 镜头3 -> 拼接，不会触发并发抢占。\n【草稿 vs 正式成片】当前默认 480p / 16:9 / 3s（共约 9 秒）便于快速校验分镜与衔接；正式竖屏短剧请将三个视频节点的 short_edge 统一改为 768、aspect_ratio 改为 9:16、duration_seconds 改为 5（共约 15 秒）。\n【背景音乐混音】可在最右侧 AXVideoConcat 的 bgm_path 中填写本地 MP3/WAV 路径，并通过 bgm_volume（默认 0.25）将 BGM 与原生对白/环境音自动混音。"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 2,
+      "type": "AXMiniMaxText2Video",
+      "pos": [40, 300],
+      "size": [440, 520],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [1, 2]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": null
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": [3]
+        },
+        {
+          "name": "job_json",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": null
+        }
+      ],
+      "title": "镜头 1：雨夜天台开场 (Text2Video)",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxText2Video"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        "电影级都市悬疑短剧，中近景缓慢推进。雨夜摩天大楼天台，城市霓虹在潮湿的地面反射出冷蓝与品红光斑。身穿黑色长款风衣的男主角站在护栏边，雨水顺着他的黑发滴落，他缓缓转身看向镜头方向，右手紧握一枚银色U盘，神情克制而警觉。音效：持续的夜雨声、高空呼啸的冷风声、低沉紧张的电子弦乐铺底，远处隐约传来警笛声。",
+        480,
+        "16:9",
+        3,
+        4,
+        101,
+        "drama_shot1",
+        "",
+        2.0,
+        1800.0,
+        ""
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PreviewImage",
+      "pos": [40, 860],
+      "size": [440, 270],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "镜头 1 尾帧（衔接镜头 2 首帧）",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 4,
+      "type": "AXMiniMaxImg2Video",
+      "pos": [550, 300],
+      "size": [440, 540],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [4, 5]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": null
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": [6]
+        },
+        {
+          "name": "job_json",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": null
+        }
+      ],
+      "title": "镜头 2：女主撑伞步入对峙 (Img2Video 接力)",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxImg2Video"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        "无缝承接上一镜头雨夜天台场景、人物造型与冷蓝霓虹光影。镜头从男主角紧握银色U盘的右手顺滑拉远并侧移，身穿酒红色大衣的女主角打着透明雨伞步入前景，停在他面前两步处，抬起左手示意他交出U盘，雨珠从伞沿连串滑落。音效：皮鞋踩过天台积水的清脆脚步声、雨点密集敲击透明伞面的声音、紧张心跳般的低频鼓点逐渐增强。",
+        480,
+        "16:9",
+        3,
+        4,
+        102,
+        "drama_shot2",
+        "",
+        2.0,
+        1800.0,
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "PreviewImage",
+      "pos": [550, 880],
+      "size": [440, 270],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "镜头 2 尾帧（衔接镜头 3 首帧）",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "AXMiniMaxImg2Video",
+      "pos": [1060, 300],
+      "size": [440, 540],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "last_frame_image",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [7]
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "slot_index": 2,
+          "links": null
+        },
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 3,
+          "links": [8]
+        },
+        {
+          "name": "job_json",
+          "type": "STRING",
+          "slot_index": 4,
+          "links": null
+        }
+      ],
+      "title": "镜头 3：交接密钥与悬疑台词收尾 (Img2Video 接力)",
+      "properties": {
+        "Node name for S&R": "AXMiniMaxImg2Video"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:18501",
+        "无缝承接上一镜头雨夜天台双人对峙画面、黑色风衣与酒红色大衣造型。特写推镜聚焦两人之间，男主角略微停顿后将银色U盘轻轻放入女主角掌心，随后抬眼与她四目相对，背景高楼巨幕灯光突然闪烁，照亮两人坚定的眼神。音效：雨声骤然显得寂静，金属U盘轻触掌心的细微声响，低沉大提琴与悬疑重音收尾，男主角低声说道：天亮前，别相信任何人。",
+        480,
+        "16:9",
+        3,
+        4,
+        103,
+        "drama_shot3",
+        "",
+        2.0,
+        1800.0,
+        ""
+      ]
+    },
+    {
+      "id": 7,
+      "type": "PreviewImage",
+      "pos": [1060, 880],
+      "size": [440, 270],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "镜头 3 尾帧预览",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 8,
+      "type": "AXVideoConcat",
+      "pos": [1580, 300],
+      "size": [400, 440],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_1",
+          "type": "STRING",
+          "link": 3
+        },
+        {
+          "name": "video_2",
+          "type": "STRING",
+          "link": 6
+        },
+        {
+          "name": "video_3",
+          "type": "STRING",
+          "link": 8
+        },
+        {
+          "name": "video_4",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "video_5",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "video_6",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [9]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "slot_index": 1,
+          "links": [10]
+        }
+      ],
+      "title": "4. 三镜头短剧拼接成片 (AXVideoConcat)",
+      "properties": {
+        "Node name for S&R": "AXVideoConcat"
+      },
+      "widgets_values": [
+        0,
+        0,
+        24,
+        "ax_short_drama_3shots",
+        "",
+        "",
+        0.25,
+        "",
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 9,
+      "type": "PreviewAny",
+      "pos": [2040, 300],
+      "size": [380, 120],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "完整短剧成片 MP4 路径",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "PreviewImage",
+      "pos": [2040, 460],
+      "size": [380, 280],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "title": "成片最终尾帧校验",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [1, 2, 1, 4, 0, "IMAGE"],
+    [2, 2, 1, 3, 0, "IMAGE"],
+    [3, 2, 3, 8, 0, "STRING"],
+    [4, 4, 1, 6, 0, "IMAGE"],
+    [5, 4, 1, 5, 0, "IMAGE"],
+    [6, 4, 3, 8, 1, "STRING"],
+    [7, 6, 1, 7, 0, "IMAGE"],
+    [8, 6, 3, 8, 2, "STRING"],
+    [9, 8, 0, 9, 0, "STRING"],
+    [10, 8, 1, 10, 0, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "分镜 1：开场建立场景",
+      "bounding": [20, 270, 480, 890],
+      "color": "#3f789e"
+    },
+    {
+      "title": "分镜 2：尾帧接力推进剧情",
+      "bounding": [530, 270, 480, 900],
+      "color": "#598c4f"
+    },
+    {
+      "title": "分镜 3：特写交接与台词收尾",
+      "bounding": [1040, 270, 480, 900],
+      "color": "#8c6d3f"
+    },
+    {
+      "title": "后期拼接与成片输出",
+      "bounding": [1560, 270, 880, 500],
+      "color": "#7b4b94"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [30, 20]
+    }
+  },
+  "version": 0.4
+}
